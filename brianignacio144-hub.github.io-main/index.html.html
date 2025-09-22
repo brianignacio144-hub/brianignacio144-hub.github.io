@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regalito</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Georgia', serif;
+            height: 100vh;
+            overflow: hidden;
+            background: url('https://img.freepik.com/vector-gratis/escena-paisaje-natural-entorno_1308-35329.jpg') no-repeat center center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        #stars-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .twinkling-star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite ease-in-out;
+        }
+        
+        @keyframes twinkle {
+            0%,
+            100% {
+                opacity: 0.2;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+        /* Mensajes */
+        
+        .message {
+            position: absolute;
+            top: 15%;
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9);
+            z-index: 10;
+            width: 90%;
+            transition: opacity 1.5s ease-in-out;
+        }
+        
+        .message h1 {
+            font-size: clamp(2em, 8vw, 3.5em);
+            /* Responsive font size */
+            margin-bottom: 10px;
+        }
+        
+        .message p {
+            font-size: clamp(1em, 4vw, 1.2em);
+            /* Responsive font size */
+        }
+        
+        .message .sub-message {
+            font-size: clamp(1.5em, 5vw, 2em);
+            /* Responsive font size */
+            font-weight: normal;
+            margin-top: 10px;
+        }
+        
+        #secondaryMessage {
+            opacity: 0;
+        }
+        
+        #secondaryMessage.show {
+            opacity: 1;
+        }
+        
+        #initialMessage.hidden {
+            opacity: 0;
+        }
+        /* Botón de revelación */
+        
+        .reveal-btn {
+            padding: 15px 40px;
+            font-size: clamp(1em, 4vw, 1.2em);
+            /* Responsive font size */
+            background: linear-gradient(135deg, #4e2a8e, #9e42f5);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            z-index: 10;
+            animation: pulse 2s infinite;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: translateY(-50%) scale(1);
+            }
+            50% {
+                transform: translateY(-50%) scale(1.05);
+            }
+        }
+        
+        .reveal-btn:hover {
+            transform: translateY(-52%) scale(1.02);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .reveal-btn.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-50%) scale(0);
+            transition: all 0.5s ease;
+        }
+        /* Contenedor del ramo */
+        
+        .bouquet-container {
+            position: absolute;
+            bottom: 5vh;
+            /* Responsive positioning */
+            width: 90%;
+            max-width: 400px;
+            /* Max size on large screens */
+            opacity: 0;
+            transform: translateY(100px);
+            transition: all 2s ease;
+            z-index: 5;
+        }
+        
+        .bouquet-container.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .bouquet {
+            width: 100%;
+            /* Make SVG responsive */
+            height: auto;
+            animation: gentleWind 5s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        
+        @keyframes gentleWind {
+            0%,
+            100% {
+                transform: rotate(0deg) translateX(0);
+            }
+            25% {
+                transform: rotate(1deg) translateX(2px);
+            }
+            75% {
+                transform: rotate(-1deg) translateX(-2px);
+            }
+        }
+        /* Estrellas fugaces */
+        
+        .shooting-star {
+            position: absolute;
+            left: -150px;
+            top: 0;
+            /* Se randomiza con JS */
+            height: 2px;
+            background: linear-gradient(-45deg, white, rgba(255, 255, 255, 0));
+            border-radius: 999px;
+            filter: drop-shadow(0 0 6px white);
+            animation: shooting-star-flight 3s linear forwards;
+            z-index: 1;
+        }
+        
+        @keyframes shooting-star-flight {
+            from {
+                transform: translateX(0) translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(120vw) translateY(30vh);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Contenedor de Estrellas -->
+    <div id="stars-container"></div>
+
+    <!-- Mensajes -->
+    <div class="message" id="initialMessage">
+        <h1>te hice este pequeño detalle</h1>
+        <p class="sub-message">Te Quiero Mucho Mi Niñita linda</p>
+    </div>
+    <div class="message" id="secondaryMessage">
+        <h1>Para Usted Mi niñita Hermosa 💓</h1>
+        <p>Un ramito de flores amarillas</p>
+    </div>
+
+    <!-- Botón de revelación -->
+    <button class="reveal-btn" onclick="revealBouquet()">
+        Presiona aqui 💘
+    </button>
+
+    <!-- Contenedor del ramo -->
+    <div class="bouquet-container" id="bouquetContainer">
+        <svg class="bouquet" viewBox="0 0 350 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="sunflowerPetal" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#FFD700;"/>
+                    <stop offset="100%" style="stop-color:#FFA500;"/>
+                </linearGradient>
+                <radialGradient id="sunflowerCenter" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                    <stop offset="0%" style="stop-color:#6B4423;" />
+                    <stop offset="100%" style="stop-color:#4A2F1A;" />
+                </radialGradient>
+                <linearGradient id="stem" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#4a7c1e;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#2d4a0c;stop-opacity:1" />
+                </linearGradient>
+                <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+                    <feOffset dx="2" dy="3" result="offsetblur"/>
+                    <feComponentTransfer>
+                        <feFuncA type="linear" slope="0.3"/>
+                    </feComponentTransfer>
+                    <feMerge> 
+                        <feMergeNode/>
+                        <feMergeNode in="SourceGraphic"/> 
+                    </feMerge>
+                </filter>
+            </defs>
+            <g filter="url(#shadow)">
+                <!-- Girasol trasero izquierdo -->
+                <g transform="translate(110, 180) scale(0.85) rotate(-15)">
+                    <rect x="-3" y="50" width="6" height="175" fill="url(#stem)" rx="3"/>
+                    <ellipse cx="-10" cy="115" rx="6" ry="30" fill="#4a7c1e" transform="rotate(-18 -10 95)"/>
+                    <g transform="translate(0, 50)">
+                        <g fill="url(#sunflowerPetal)" transform="rotate(11.25)">
+                            <ellipse rx="10" ry="30" transform="rotate(0)"/> <ellipse rx="10" ry="30" transform="rotate(45)"/> <ellipse rx="10" ry="30" transform="rotate(90)"/> <ellipse rx="10" ry="30" transform="rotate(135)"/>
+                        </g>
+                        <g fill="url(#sunflowerPetal)">
+                            <ellipse rx="10" ry="30" transform="rotate(22.5)"/> <ellipse rx="10" ry="30" transform="rotate(67.5)"/> <ellipse rx="10" ry="30" transform="rotate(112.5)"/> <ellipse rx="10" ry="30" transform="rotate(157.5)"/>
+                        </g>
+                        <circle r="18" fill="url(#sunflowerCenter)"/>
+                    </g>
+                </g>
+                <!-- Girasol trasero derecho -->
+                 <g transform="translate(240, 185) scale(0.8) rotate(18)">
+                    <rect x="-3" y="50" width="6" height="170" fill="url(#stem)" rx="3"/>
+                    <ellipse cx="10" cy="100" rx="6" ry="28" fill="#5a9030" transform="rotate(22 10 100)"/>
+                    <g transform="translate(0, 50)">
+                        <g fill="url(#sunflowerPetal)" transform="rotate(11.25)">
+                            <ellipse rx="10" ry="30" transform="rotate(0)"/> <ellipse rx="10" ry="30" transform="rotate(45)"/> <ellipse rx="10" ry="30" transform="rotate(90)"/> <ellipse rx="10" ry="30" transform="rotate(135)"/>
+                        </g>
+                        <g fill="url(#sunflowerPetal)">
+                            <ellipse rx="10" ry="30" transform="rotate(22.5)"/> <ellipse rx="10" ry="30" transform="rotate(67.5)"/> <ellipse rx="10" ry="30" transform="rotate(112.5)"/> <ellipse rx="10" ry="30" transform="rotate(157.5)"/>
+                        </g>
+                        <circle r="18" fill="url(#sunflowerCenter)"/>
+                    </g>
+                </g>
+                <!-- Girasol medio-izquierdo -->
+                <g transform="translate(130, 160) scale(0.95) rotate(-8)">
+                    <rect x="-3" y="50" width="6" height="190" fill="url(#stem)" rx="3"/>
+                    <ellipse cx="-12" cy="100" rx="7" ry="28" fill="#4a7c1e" transform="rotate(-20 -12 100)"/>
+                    <g transform="translate(0, 50)">
+                        <g fill="url(#sunflowerPetal)" transform="rotate(11.25)">
+                            <ellipse rx="12" ry="35" transform="rotate(0)"/> <ellipse rx="12" ry="35" transform="rotate(45)"/> <ellipse rx="12" ry="35" transform="rotate(90)"/> <ellipse rx="12" ry="35" transform="rotate(135)"/>
+                        </g>
+                        <g fill="url(#sunflowerPetal)">
+                            <ellipse rx="12" ry="35" transform="rotate(22.5)"/> <ellipse rx="12" ry="35" transform="rotate(67.5)"/> <ellipse rx="12" ry="35" transform="rotate(112.5)"/> <ellipse rx="12" ry="35" transform="rotate(157.5)"/>
+                        </g>
+                        <circle r="20" fill="url(#sunflowerCenter)"/>
+                    </g>
+                </g>
+                <!-- Girasol medio-derecho -->
+                <g transform="translate(220, 165) scale(0.93) rotate(10)">
+                    <rect x="-3" y="50" width="6" height="185" fill="url(#stem)" rx="3"/>
+                    <ellipse cx="12" cy="110" rx="7" ry="30" fill="#5a9030" transform="rotate(25 12 110)"/>
+                     <g transform="translate(0, 50)">
+                        <g fill="url(#sunflowerPetal)" transform="rotate(11.25)">
+                            <ellipse rx="12" ry="35" transform="rotate(0)"/> <ellipse rx="12" ry="35" transform="rotate(45)"/> <ellipse rx="12" ry="35" transform="rotate(90)"/> <ellipse rx="12" ry="35" transform="rotate(135)"/>
+                        </g>
+                        <g fill="url(#sunflowerPetal)">
+                            <ellipse rx="12" ry="35" transform="rotate(22.5)"/> <ellipse rx="12" ry="35" transform="rotate(67.5)"/> <ellipse rx="12" ry="35" transform="rotate(112.5)"/> <ellipse rx="12" ry="35" transform="rotate(157.5)"/>
+                        </g>
+                        <circle r="20" fill="url(#sunflowerCenter)"/>
+                    </g>
+                </g>
+                <!-- Girasol frontal derecho -->
+                <g transform="translate(200, 155) scale(1) rotate(5)">
+                     <rect x="-3" y="50" width="6" height="200" fill="url(#stem)" rx="3"/>
+                    <ellipse cx="15" cy="140" rx="8" ry="30" fill="#5a9030" transform="rotate(20 15 140)"/>
+                     <g transform="translate(0, 50)">
+                        <g fill="url(#sunflowerPetal)" transform="rotate(11.25)">
+                            <ellipse rx="12" ry="35" transform="rotate(0)"/> <ellipse rx="12" ry="35" transform="rotate(45)"/> <ellipse rx="12" ry="35" transform="rotate(90)"/> <ellipse rx="12" ry="35" transform="rotate(135)"/>
+                        </g>
+                        <g fill="url(#sunflowerPetal)">
+                            <ellipse rx="12" ry="35" transform="rotate(22.5)"/> <ellipse rx="12" ry="35" transform="rotate(67.5)"/> <ellipse rx="12" ry="35" transform="rotate(112.5)"/> <ellipse rx="12" ry="35" transform="rotate(157.5)"/>
+                        </g>
+                        <circle r="20" fill="url(#sunflowerCenter)"/>
+                    </g>
+                </g>
+                <!-- Girasol frontal centro -->
+                <g transform="translate(165, 150) scale(1.05) rotate(0)">
+                    <rect x="-3" y="50" width="6" height="200" fill="url(#stem)" rx="3"/>
+                    <ellipse cx="-15" cy="120" rx="8" ry="35" fill="#4a7c1e" transform="rotate(-15 -15 120)"/>
+                    <g transform="translate(0, 50)">
+                        <g fill="url(#sunflowerPetal)" transform="rotate(11.25)">
+                            <ellipse rx="13" ry="38" transform="rotate(0)"/> <ellipse rx="13" ry="38" transform="rotate(45)"/> <ellipse rx="13" ry="38" transform="rotate(90)"/> <ellipse rx="13" ry="38" transform="rotate(135)"/>
+                        </g>
+                        <g fill="url(#sunflowerPetal)">
+                            <ellipse rx="13" ry="38" transform="rotate(22.5)"/> <ellipse rx="13" ry="38" transform="rotate(67.5)"/> <ellipse rx="13" ry="38" transform="rotate(112.5)"/> <ellipse rx="13" ry="38" transform="rotate(157.5)"/>
+                        </g>
+                        <circle r="22" fill="url(#sunflowerCenter)"/>
+                    </g>
+                </g>
+                <!-- Lazo decorativo -->
+                <g transform="translate(175, 295)">
+                    <path d="M-40,0 Q-40,-20 -20,-20 Q0,-20 0,0 Q0,-20 20,-20 Q40,-20 40,0 Q40,15 20,15 Q0,15 0,0 Q0,15 -20,15 Q-40,15 -40,0" 
+                        fill="#6a3a99" opacity="0.9"/>
+                    <rect x="-4" y="-3" width="8" height="20" fill="#6a3a99" rx="4"/>
+                </g>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Elemento de Audio -->
+    <audio id="backgroundMusic" loop>
+        <source src="https://s17.aconvert.com/convert/p3r68-cdx67/sils3-pxpb2.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <script>
+        function revealBouquet() {
+            const button = document.querySelector('.reveal-btn');
+            const bouquetContainer = document.getElementById('bouquetContainer');
+            const initialMessage = document.getElementById('initialMessage');
+            const secondaryMessage = document.getElementById('secondaryMessage');
+            const music = document.getElementById('backgroundMusic');
+
+            button.classList.add('hidden');
+            initialMessage.classList.add('hidden');
+            secondaryMessage.classList.add('show');
+
+            if (music.paused) {
+                music.play().catch(error => {
+                    console.log("La reproducción automática fue bloqueada por el navegador.");
+                });
+            }
+
+            setTimeout(() => {
+                bouquetContainer.classList.add('show');
+                createSparklesAfterClick();
+            }, 500);
+        }
+
+        function createSparklesAfterClick() {
+            const sparkles = ['🌻', '💞', '✨'];
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.innerHTML = sparkles[Math.floor(Math.random() * sparkles.length)];
+                    sparkle.style.position = 'absolute';
+                    sparkle.style.color = '#FFD700';
+                    sparkle.style.left = (Math.random() * 100) + '%';
+                    sparkle.style.top = (Math.random() * 60 + 20) + '%';
+                    sparkle.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                    sparkle.style.animation = 'sparkleAnim 3s ease-out forwards';
+                    sparkle.style.pointerEvents = 'none';
+                    sparkle.style.zIndex = '10';
+                    document.body.appendChild(sparkle);
+
+                    const style = document.createElement('style');
+                    style.textContent = `
+                        @keyframes sparkleAnim {
+                            0% { opacity: 0; transform: scale(0) rotate(0deg); }
+                            50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+                            100% { opacity: 0; transform: scale(0) rotate(360deg); }
+                        }
+                    `;
+                    document.head.appendChild(style);
+
+                    setTimeout(() => sparkle.remove(), 3000);
+                }, i * 200);
+            }
+        }
+
+        function createShootingStar() {
+            const container = document.getElementById('stars-container');
+            const star = document.createElement('div');
+            star.className = 'shooting-star';
+            star.style.top = (Math.random() * 60) + '%';
+            star.style.width = (Math.random() * 150 + 100) + 'px';
+            star.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            container.appendChild(star);
+            setTimeout(() => {
+                star.remove();
+            }, 5000);
+        }
+
+        function createTwinklingStars() {
+            const container = document.getElementById('stars-container');
+            const starCount = 100;
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'twinkling-star';
+                const size = Math.random() * 3 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.top = (Math.random() * 90) + '%';
+                star.style.left = (Math.random() * 100) + '%';
+                star.style.animationDelay = (Math.random() * 2) + 's';
+                star.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                container.appendChild(star);
+            }
+        }
+
+        window.onload = function() {
+            createTwinklingStars();
+            setInterval(createShootingStar, 2000);
+        };
+    </script>
+</body>
+
+</html>
